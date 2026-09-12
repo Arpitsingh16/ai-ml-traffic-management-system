@@ -1,0 +1,2 @@
+controller,simulation_time_s,simulation_steps,completed_vehicles,average_waiting_time_s,average_travel_time_s,maximum_queue_vehicles,average_speed_mps,throughput_vph
+rule_based_adaptive,600.0,600,187,5.091,40.872,4,10.03,1122.0

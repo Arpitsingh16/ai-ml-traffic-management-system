@@ -1,0 +1,2 @@
+simulation_time_s,simulation_steps,completed_vehicles,average_waiting_time_s,average_travel_time_s,maximum_queue_vehicles,average_speed_mps,throughput_vph
+653.0,653,200,12.06,47.755,8,9.253,1102.603

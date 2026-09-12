@@ -1,0 +1,9 @@
+metric,best_controller,best_mean
+completion_rate,decision_tree,94.3338
+avg_waiting_time,decision_tree,4.50092
+avg_travel_time,decision_tree,40.27976
+max_queue,rule_based_adaptive,4.6
+avg_speed,decision_tree,10.3148
+throughput,decision_tree,1206.24
+total_stops,xgboost,108.4
+stops_per_completed_vehicle,xgboost,0.5326

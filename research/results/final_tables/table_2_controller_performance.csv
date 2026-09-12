@@ -1,0 +1,6 @@
+controller,Completion Rate (%),Average Waiting Time (s),Average Travel Time (s),Maximum Queue (vehicles),Average Speed (m/s),Throughput (vehicles/hour),Total Stops,Stops per Completed Vehicle
+Fixed-Time,93.46288,8.94308,44.87096,7.56,9.65136,1196.4,112.52,0.55456
+Rule-Based Adaptive,94.19884000000002,4.62476,40.3958,4.6,10.29728,1204.56,111.08,0.54244
+Decision Tree,94.3338,4.50092,40.27976,6.16,10.3148,1206.24,109.8,0.5393199999999999
+Random Forest,94.14052,4.8884,40.62304,6.16,10.2698,1203.36,111.16,0.54516
+XGBoost,93.98392,5.11956,40.81516,6.16,10.23404,1203.84,108.4,0.5326000000000001

@@ -1,0 +1,2 @@
+controller,simulation_time_s,simulation_steps,completed_vehicles,average_waiting_time_s,average_travel_time_s,maximum_queue_vehicles,average_speed_mps,throughput_vph
+fixed_time,600.0,600,188,7.899,43.282,6,9.785,1128.0

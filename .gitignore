@@ -1,0 +1,77 @@
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# --- Node --------------------------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- Application runtime data ------------------------------------------------
+# Model weights are downloaded on first run and cached here.
+backend/models/
+*.pt
+!backend/tests/**/*.pt
+
+# Persisted history, uploads and generated output.
+backend/data/
+backend/uploads/
+backend/output_images/
+backend/logs/
+data/
+uploads/
+output_images/
+logs/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Secrets and local configuration -----------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# --- Editors and OS ----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Tooling reports ---------------------------------------------------------
+bandit-report.json
+safety-report.json
+trivy-results.sarif
