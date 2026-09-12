@@ -1,6 +1,4 @@
 # Render deployment: free backend container plus free static dashboard.
-#
-# Blueprint docs: https://render.com/docs/blueprint-spec
 
 services:
   - type: web
@@ -29,8 +27,7 @@ services:
         value: /app/models
 
       # SQLite is used for the free deployment.
-      # Render Free storage is ephemeral, so database history
-      # may be lost when the service restarts.
+      # Render Free storage is ephemeral.
       - key: TRAFFIC_DATABASE_URL
         value: sqlite+aiosqlite:////app/data/traffic.db
 
@@ -41,7 +38,7 @@ services:
       - key: TRAFFIC_JWT_SECRET_KEY
         generateValue: true
 
-      # Set these in Render after the dashboard URL is known.
+      # These must be entered in Render during Blueprint creation.
       - key: TRAFFIC_ALLOWED_ORIGINS
         sync: false
 
@@ -56,12 +53,20 @@ services:
     autoDeploy: true
 
     envVars:
-      # These are baked into the React build.
+      # Backend URL, entered during Blueprint creation.
       - key: VITE_API_URL
         sync: false
 
+      # WebSocket URL, entered during Blueprint creation.
       - key: VITE_WS_URL
         sync: false
+
+      # Automatically receives the generated backend API key.
+      - key: VITE_API_KEY
+        fromService:
+          type: web
+          name: traffic-backend
+          envVarKey: TRAFFIC_API_KEY
 
     routes:
       - type: rewrite
