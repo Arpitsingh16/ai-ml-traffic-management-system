@@ -4,7 +4,7 @@
 # stage copies wholesale, so no compiler ends up in the shipped image.
 #
 # Build:  docker build -t traffic-backend ./backend
-# Run:    docker run -p 8000:8000 traffic-backend
+# Local run: docker run -p 8000:8000 traffic-backend
 
 # ---------------------------------------------------------------- builder ---
 FROM python:3.12-slim AS builder
@@ -18,18 +18,17 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
         build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# A virtualenv keeps our dependencies separate from the system Python, which
-# makes the copy into the runtime stage a single self-contained directory.
+# A virtualenv keeps our dependencies separate from the system Python.
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /build
 COPY requirements.txt .
 
-# The CPU-only torch wheel is ~200 MB against ~3 GB for the CUDA build. Pass
-# --build-arg TORCH_INDEX_URL= to use the default index, or point it at a CUDA
-# index for a GPU image.
+# Install CPU-only PyTorch to keep the Render image smaller.
+# If the CPU wheel index is unavailable, fall back to the default index.
 ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+
 RUN pip install --upgrade pip \
     && if [ -n "$TORCH_INDEX_URL" ]; then \
          pip install --index-url "$TORCH_INDEX_URL" torch torchvision \
@@ -45,8 +44,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH" \
     ENVIRONMENT=production
 
-# libGL and libglib are required by OpenCV even in its headless build;
-# curl backs the container healthcheck.
+# OpenCV runtime libraries and curl for the container health check.
 RUN apt-get update && apt-get install --no-install-recommends -y \
         libgl1 \
         libglib2.0-0 \
@@ -56,25 +54,32 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
 
 COPY --from=builder /opt/venv /opt/venv
 
-# Run unprivileged: a process that only reads code and writes to a few data
-# directories has no business running as root.
-RUN groupadd --system traffic && useradd --system --gid traffic --home /app traffic
+# Run the application as an unprivileged user.
+RUN groupadd --system traffic && \
+    useradd --system --gid traffic --home /app traffic
 
 WORKDIR /app
-RUN mkdir -p /app/models /app/uploads /app/output_images /app/logs /app/data \
+
+RUN mkdir -p \
+        /app/models \
+        /app/uploads \
+        /app/output_images \
+        /app/logs \
+        /app/data \
     && chown -R traffic:traffic /app
 
 COPY --chown=traffic:traffic ./app ./app
 
 USER traffic
 
-EXPOSE 8000
+# Render supplies PORT at runtime.
+# 10000 is the fallback when PORT is not supplied.
+EXPOSE 10000
 
-# start-period is generous: the first boot downloads the model weights.
+# Health check must use the same port as the application.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
-    CMD curl -fsS http://localhost:8000/health || exit 1
+    CMD sh -c 'curl -fsS http://localhost:${PORT:-10000}/health || exit 1'
 
-# One uvicorn worker by default. The signal controller holds per-process state,
-# so scaling means one process per intersection group behind a proxy, not
-# several workers sharing a port.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# One Uvicorn worker by default.
+# The signal controller holds per-process state.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]
