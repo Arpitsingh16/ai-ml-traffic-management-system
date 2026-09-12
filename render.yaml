@@ -1,4 +1,4 @@
-# Render deployment: a persistent backend container plus the static dashboard.
+# Render deployment: free backend container plus free static dashboard.
 #
 # Blueprint docs: https://render.com/docs/blueprint-spec
 
@@ -8,38 +8,45 @@ services:
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    plan: starter # the free plan sleeps, which stops the signal control loop
+    plan: free
     healthCheckPath: /health
     autoDeploy: true
+
     envVars:
       - key: ENVIRONMENT
         value: production
+
       - key: TRAFFIC_LOG_LEVEL
         value: INFO
+
       - key: TRAFFIC_LOG_JSON
-        value: 'true'
+        value: "true"
+
       - key: TRAFFIC_ENABLE_GPU_ACCELERATION
-        value: 'false'
+        value: "false"
+
       - key: TRAFFIC_MODEL_CACHE_DIRECTORY
         value: /app/models
+
+      # SQLite is used for the free deployment.
+      # Render Free storage is ephemeral, so database history
+      # may be lost when the service restarts.
       - key: TRAFFIC_DATABASE_URL
         value: sqlite+aiosqlite:////app/data/traffic.db
-      # Generated once and kept across deploys.
+
+      # Render generates these securely.
       - key: TRAFFIC_API_KEY
         generateValue: true
+
       - key: TRAFFIC_JWT_SECRET_KEY
         generateValue: true
-      # Set to the dashboard's real origin once it is deployed; production
-      # rejects a wildcard here.
+
+      # Set these in Render after the dashboard URL is known.
       - key: TRAFFIC_ALLOWED_ORIGINS
         sync: false
+
       - key: TRAFFIC_TRUSTED_HOSTS
         sync: false
-    disk:
-      # Persists the weights cache and the SQLite history across deploys.
-      name: traffic-data
-      mountPath: /app/data
-      sizeGB: 2
 
   - type: web
     name: traffic-dashboard
@@ -47,20 +54,25 @@ services:
     buildCommand: cd frontend && npm ci && npm run build
     staticPublishPath: ./frontend/dist
     autoDeploy: true
+
     envVars:
-      # Baked into the bundle at build time; redeploy after changing them.
+      # These are baked into the React build.
       - key: VITE_API_URL
         sync: false
+
       - key: VITE_WS_URL
         sync: false
+
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
+
     headers:
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
+
       - path: /*
         name: X-Frame-Options
         value: DENY
