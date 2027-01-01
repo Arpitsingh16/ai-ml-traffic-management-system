@@ -3,7 +3,8 @@
 ## Reporting a vulnerability
 
 **Do not open a public issue.** Email
-[aaronsequeira12@gmail.com](mailto:aaronsequeira12@gmail.com) with:
+[arpitchauhan1607@gmail.com](mailto:arpitchauhan1607@gmail.com) (or use GitHub
+private vulnerability reporting if enabled) with:
 
 - What the issue is and how to reproduce it
 - Which version and deployment method

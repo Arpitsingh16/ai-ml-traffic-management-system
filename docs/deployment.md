@@ -22,8 +22,8 @@ dashboard on Vercel and the backend on Render.
 ## Docker Compose
 
 ```bash
-git clone https://github.com/aaron-seq/AI-ML-Based-traffic-management-system.git
-cd AI-ML-Based-traffic-management-system
+git clone https://github.com/Arpitsingh16/ai-ml-traffic-management-system.git
+cd ai-ml-traffic-management-system
 
 cat > .env <<'EOF'
 ENVIRONMENT=production

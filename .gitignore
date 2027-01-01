@@ -75,3 +75,8 @@ Thumbs.db
 bandit-report.json
 safety-report.json
 trivy-results.sarif
+
+# --- Local archives & install logs -------------------------------------------
+install_log.txt
+backend/install_log.txt
+research.zip

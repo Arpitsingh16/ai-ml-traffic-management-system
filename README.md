@@ -1,8 +1,9 @@
 # AI Traffic Management System
 
-[![CI](https://github.com/aaron-seq/AI-ML-Based-traffic-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/aaron-seq/AI-ML-Based-traffic-management-system/actions/workflows/ci.yml)
+[![CI](https://github.com/Arpitsingh16/ai-ml-traffic-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/Arpitsingh16/ai-ml-traffic-management-system/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.140-009688.svg)](https://fastapi.tiangolo.com/)
 [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
 
 **Traffic signals that respond to the traffic actually there.**
@@ -23,6 +24,7 @@ then reports what that was worth in delay, fuel and CO₂.
 - [What it does](#what-it-does)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
+- [Research & SUMO benchmarks](#research--sumo-benchmarks)
 - [Who it is for](#who-it-is-for)
 - [API](#api)
 - [Configuration](#configuration)
@@ -82,8 +84,8 @@ loops, radar, a microsimulation or a load test can post counts straight to
 ### Docker (everything, one command)
 
 ```bash
-git clone https://github.com/aaron-seq/AI-ML-Based-traffic-management-system.git
-cd AI-ML-Based-traffic-management-system
+git clone https://github.com/Arpitsingh16/ai-ml-traffic-management-system.git
+cd ai-ml-traffic-management-system
 docker compose up -d
 ```
 
@@ -196,6 +198,51 @@ actually needed.
 **Why a green wave.** An intersection optimised in isolation can simply hand its
 queue to the next junction. Offsetting each intersection's green by
 `distance ÷ speed` lets a platoon travel the corridor without stopping.
+
+---
+
+## Research & SUMO benchmarks
+
+The [`research/`](research/) directory includes a reproducible **SUMO
+microsimulation** study comparing five signal controllers alongside three
+machine-learning green-time predictors trained on simulated queue dynamics
+(Decision Tree, Random Forest, and XGBoost), evaluated with Friedman and
+Wilcoxon statistical tests.
+
+### Five-controller simulation comparison
+
+Source: [`research/results/final_tables/table_2_controller_performance.csv`](research/results/final_tables/table_2_controller_performance.csv)
+
+| Controller | Completion Rate | Avg Wait (s) | Avg Travel (s) | Max Queue | Avg Speed (m/s) | Throughput (veh/h) | Total Stops |
+|---|---|---|---|---|---|---|---|
+| **Fixed-Time** | 93.46% | 8.94 | 44.87 | 7.56 | 9.65 | 1196.4 | 112.52 |
+| **Rule-Based Adaptive** | 94.20% | 4.62 | 40.40 | **4.60** | 10.30 | 1204.6 | 111.08 |
+| **Decision Tree** | **94.33%** | **4.50** | **40.28** | 6.16 | **10.31** | **1206.2** | 109.80 |
+| **Random Forest** | 94.14% | 4.89 | 40.62 | 6.16 | 10.27 | 1203.4 | 111.16 |
+| **XGBoost** | 93.98% | 5.12 | 40.82 | 6.16 | 10.23 | 1203.8 | **108.40** |
+
+The Decision Tree controller cuts average waiting time by **~49.7%** compared
+to Fixed-Time (8.94 s → 4.50 s), while Rule-Based Adaptive achieves the lowest
+maximum queue (**4.60** vs **7.56** vehicles).
+
+### ML green-time prediction (cross-validation)
+
+Source: [`research/results/final_tables/table_1_ml_prediction_performance.csv`](research/results/final_tables/table_1_ml_prediction_performance.csv)
+
+| Model | MAE (s, mean ± SD) | RMSE (s, mean ± SD) | R² (mean ± SD) |
+|---|---|---|---|
+| **Random Forest** | **3.175 ± 0.141** | **4.242 ± 0.177** | **0.461 ± 0.049** |
+| **XGBoost** | 3.198 ± 0.130 | 4.488 ± 0.145 | 0.397 ± 0.052 |
+| **Decision Tree** | 3.496 ± 0.128 | 4.579 ± 0.238 | 0.370 ± 0.085 |
+
+<p align="center">
+  <img src="research/results/figures/figure_1_average_waiting_time.png" alt="Average waiting time across controllers" width="48%">
+  <img src="research/results/figures/figure_8_improvement_vs_fixed_time.png" alt="Improvement vs fixed-time baseline" width="48%">
+</p>
+
+All eight generated figures live in [`research/results/figures/`](research/results/figures/),
+statistical test tables in [`research/results/final_tables/`](research/results/final_tables/),
+and trained artifacts in [`research/models/`](research/models/).
 
 ---
 
@@ -424,5 +471,10 @@ Built on [Ultralytics YOLO](https://github.com/ultralytics/ultralytics),
 
 Licensed under the [MIT License](LICENSE).
 
-**Built by [Aaron Sequeira](https://github.com/aaron-seq)** ·
-[aaronsequeira12@gmail.com](mailto:aaronsequeira12@gmail.com)
+**Maintained by [Arpit Singh](https://github.com/Arpitsingh16)** ·
+[arpitchauhan1607@gmail.com](mailto:arpitchauhan1607@gmail.com)
+
+Based on the original MIT-licensed AI Traffic Management System by
+[Aaron Sequeira](https://github.com/aaron-seq/AI-ML-Based-traffic-management-system),
+extended with SUMO microsimulation experiments, ML green-time controllers,
+statistical evaluation tables/figures, and Render free-tier deployment configs.
